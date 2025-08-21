@@ -364,13 +364,20 @@ class UserManager():
             if not overwrite and os.path.exists(path):
                 return web.Response(status=409, text="File already exists")
 
-            body = await request.read()
-            
-            if path.startswith("/app/ComfyUI/user/default/workflows"):
-                if os.path.exists(path):
-                    os.remove(path)
-            with open(path, "wb") as f:
-                f.write(body)
+            try:
+                body = await request.read()
+
+                if path.startswith("/app/ComfyUI/user/default/workflows"):
+                    if os.path.exists(path):
+                        os.remove(path)
+                with open(path, "wb") as f:
+                    f.write(body)
+            except OSError as e:
+                logging.warning(f"Error saving file '{path}': {e}")
+                return web.Response(
+                    status=400,
+                    reason="Invalid filename. Please avoid special characters like :\\/*?\"<>|"
+                )
 
             user_path = self.get_request_user_filepath(request, None)
             if full_info:
