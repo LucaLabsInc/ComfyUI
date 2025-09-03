@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 import uuid
 import glob
 import shutil
@@ -362,9 +363,19 @@ class UserManager():
                 return web.Response(status=409, text="File already exists")
 
             body = await request.read()
+            
+            if path.startswith("/workflows"):
+                # Write to a temporary file first
+                temp_dir = os.path.dirname(path)
+                with tempfile.NamedTemporaryFile(mode="wb", dir=temp_dir, delete=False) as temp_f:
+                    temp_f.write(body)
+                    temp_path = temp_f.name
 
-            with open(path, "wb") as f:
-                f.write(body)
+                # Move the temp file to the final location (atomic operation)
+                shutil.move(temp_path, path)
+            else:
+                with open(path, "wb") as f:
+                    f.write(body)
 
             user_path = self.get_request_user_filepath(request, None)
             if full_info:
