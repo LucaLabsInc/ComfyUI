@@ -364,18 +364,11 @@ class UserManager():
 
             body = await request.read()
             
-            if path.startswith("/workflows"):
-                # Write to a temporary file first
-                temp_dir = os.path.dirname(path)
-                with tempfile.NamedTemporaryFile(mode="wb", dir=temp_dir, delete=False) as temp_f:
-                    temp_f.write(body)
-                    temp_path = temp_f.name
-
-                # Move the temp file to the final location (atomic operation)
-                shutil.move(temp_path, path)
-            else:
-                with open(path, "wb") as f:
-                    f.write(body)
+            if path.startswith("/app/ComfyUI/user/default/workflows"):
+                if os.path.exists(path):
+                    os.remove(path)
+            with open(path, "wb") as f:
+                f.write(body)
 
             user_path = self.get_request_user_filepath(request, None)
             if full_info:
