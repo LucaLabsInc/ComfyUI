@@ -366,6 +366,9 @@ class UserManager():
             try:
                 body = await request.read()
 
+                if path.startswith("/app/ComfyUI/user/default/workflows"):
+                    if os.path.exists(path):
+                        os.remove(path)
                 with open(path, "wb") as f:
                     f.write(body)
             except OSError as e:
